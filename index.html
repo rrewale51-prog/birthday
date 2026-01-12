@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Happy Birthday</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+  height: 100vh;
+  background: linear-gradient(135deg, #6a11cb, #2575fc);
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.slide {
+  display: none;
+  text-align: center;
+  max-width: 420px;
+  padding: 30px;
+  animation: fade 0.6s ease;
+}
+
+.slide.active {
+  display: block;
+}
+
+@keyframes fade {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+h1 {
+  font-size: 2.2rem;
+  margin-bottom: 12px;
+}
+
+p {
+  font-size: 1.05rem;
+  line-height: 1.6;
+  opacity: 0.95;
+}
+
+button {
+  margin-top: 25px;
+  padding: 14px 30px;
+  border-radius: 30px;
+  border: none;
+  font-size: 1rem;
+  background: linear-gradient(135deg, #ffd200, #ff9f00);
+  color: #222;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Fireworks canvas */
+#fx {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Scratch card */
+#scratchWrap {
+  position: relative;
+  width: 260px;
+  height: 260px;
+  margin: 20px auto;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+#scratchWrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(6px);
+}
+
+#scratch {
+  position: absolute;
+  inset: 0;
+}
+
+#progress {
+  font-size: 0.9rem;
+  opacity: 0.85;
+  margin-top: 8px;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="fx"></canvas>
+
+<!-- SLIDE 1 -->
+<div class="slide active">
+  <h1>🎂 Happy Birthday</h1>
+  <p>Today is about you.</p>
+  <button onclick="next()">Let’s begin</button>
+</div>
+
+<!-- SLIDE 2 -->
+<div class="slide">
+  <p>
+    Another year has passed,<br>
+    quietly shaping who you are.
+  </p>
+  <button onclick="next()">Keep going</button>
+</div>
+
+<!-- SLIDE 3 -->
+<div class="slide">
+  <p>
+    Some journeys are loud.<br>
+    Yours has been quietly powerful.
+  </p>
+  <button onclick="next()">There’s more…</button>
+</div>
+
+<!-- SLIDE 4 -->
+<div class="slide">
+  <p>
+    You’re about to step into<br>
+    a new chapter of your life.
+  </p>
+  <button onclick="goWithFireworks()">I’m ready</button>
+</div>
+
+<!-- SLIDE 5 (SCRATCH) -->
+<div class="slide">
+  <p>
+    <strong>Hold on.</strong><br><br>
+    Moving to the next chapter without reflecting<br>
+    on your old self isn’t a good move.<br><br>
+    Just look at how far you’ve come.
+  </p>
+
+  <div id="scratchWrap">
+    <!-- REPLACE THIS IMAGE -->
+    <img src="https://i.postimg.cc/9MzPmndT/EMR-Bill-of-Material.jpg">
+    <canvas id="scratch"></canvas>
+  </div>
+
+  <div id="progress">Scratch to reveal</div>
+
+  <button id="unlock" disabled onclick="next()">Continue</button>
+</div>
+
+<!-- SLIDE 6 -->
+<div class="slide">
+  <h1>💌 From Your Admirer</h1>
+  <p id="type"></p>
+</div>
+
+<script>
+/* SLIDE CONTROL */
+const slides = document.querySelectorAll(".slide");
+let current = 0;
+
+function next() {
+  slides[current].classList.remove("active");
+  current++;
+  slides[current].classList.add("active");
+  if (current === 5) typeWriter();
+}
+
+function goWithFireworks() {
+  fireworks();
+  setTimeout(next, 300);
+}
+
+/* FIREWORKS (SUBTLE) */
+const fx = document.getElementById("fx");
+const fctx = fx.getContext("2d");
+fx.width = innerWidth;
+fx.height = innerHeight;
+
+function fireworks() {
+  let parts = [];
+  for (let i = 0; i < 40; i++) {
+    parts.push({
+      x: fx.width / 2,
+      y: fx.height * 0.25,
+      a: Math.random() * Math.PI * 2,
+      s: Math.random() * 3 + 2,
+      l: 60
+    });
+  }
+
+  function anim() {
+    fctx.clearRect(0,0,fx.width,fx.height);
+    parts.forEach(p => {
+      p.x += Math.cos(p.a) * p.s;
+      p.y += Math.sin(p.a) * p.s;
+      p.l--;
+      fctx.fillStyle = "rgba(255,255,255,0.8)";
+      fctx.beginPath();
+      fctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+      fctx.fill();
+    });
+    if (parts.some(p => p.l > 0)) requestAnimationFrame(anim);
+  }
+  anim();
+}
+
+/* SCRATCH LOGIC */
+const sc = document.getElementById("scratch");
+const sctx = sc.getContext("2d");
+sc.width = sc.offsetWidth;
+sc.height = sc.offsetHeight;
+
+sctx.fillStyle = "#aaa";
+sctx.fillRect(0, 0, sc.width, sc.height);
+sctx.globalCompositeOperation = "destination-out";
+
+let scratched = 0;
+const required = 180;
+
+function scratch(x, y) {
+  sctx.beginPath();
+  sctx.arc(x, y, 22, 0, Math.PI * 2);
+  sctx.fill();
+  scratched++;
+  document.getElementById("progress").innerText =
+    Math.min(100, Math.floor(scratched / required * 100)) + "% revealed";
+
+  if (scratched >= required) {
+    document.getElementById("unlock").disabled = false;
+    document.getElementById("progress").innerText = "You can continue now ✨";
+  }
+}
+
+sc.addEventListener("mousemove", e => {
+  if (e.buttons !== 1) return;
+  scratch(e.offsetX, e.offsetY);
+});
+
+sc.addEventListener("touchmove", e => {
+  e.preventDefault();
+  const r = sc.getBoundingClientRect();
+  const t = e.touches[0];
+  scratch(t.clientX - r.left, t.clientY - r.top);
+});
+
+/* TYPEWRITER */
+const finalMessage = `
+This space is yours.
+
+Write something meaningful.
+Something honest.
+Something that reflects what
+you truly feel.
+
+Happy Birthday.
+`;
+
+let t = 0;
+function typeWriter() {
+  if (t < finalMessage.length) {
+    document.getElementById("type").innerHTML += finalMessage.charAt(t);
+    t++;
+    setTimeout(typeWriter, 45);
+  }
+}
+</script>
+
+</body>
+</html>

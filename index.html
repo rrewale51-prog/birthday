@@ -172,7 +172,14 @@ function next() {
   slides[current].classList.remove("active");
   current++;
   slides[current].classList.add("active");
-  if (current === 5) typeWriter();
+
+  if (current === 4) {
+    setTimeout(initScratch, 100);
+  }
+
+  if (current === 5) {
+    typeWriter();
+  }
 }
 
 function goWithFireworks() {
@@ -215,14 +222,26 @@ function fireworks() {
 }
 
 /* SCRATCH LOGIC */
-const sc = document.getElementById("scratch");
-const sctx = sc.getContext("2d");
-sc.width = sc.offsetWidth;
-sc.height = sc.offsetHeight;
+let sc, sctx;
+let scratched = 0;
+const required = 180;
 
-sctx.fillStyle = "#aaa";
-sctx.fillRect(0, 0, sc.width, sc.height);
-sctx.globalCompositeOperation = "destination-out";
+function initScratch() {
+  sc = document.getElementById("scratch");
+  sctx = sc.getContext("2d");
+
+  sc.width = sc.parentElement.offsetWidth;
+  sc.height = sc.parentElement.offsetHeight;
+
+  sctx.globalCompositeOperation = "source-over";
+  sctx.fillStyle = "#aaa";
+  sctx.fillRect(0, 0, sc.width, sc.height);
+  sctx.globalCompositeOperation = "destination-out";
+
+  scratched = 0;
+  document.getElementById("unlock").disabled = true;
+  document.getElementById("progress").innerText = "Scratch to reveal";
+}
 
 let scratched = 0;
 const required = 180;
@@ -277,3 +296,4 @@ function typeWriter() {
 
 </body>
 </html>
+
